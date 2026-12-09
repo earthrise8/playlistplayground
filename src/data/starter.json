@@ -1,0 +1,251 @@
+{
+  "app": "fakeify",
+  "version": 1,
+  "exportedAt": "2026-12-09T08:07:53Z",
+  "playlists": [
+    {
+      "name": "Red Rising",
+      "description": "",
+      "coverUrl": "data:image/jpeg;base64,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",
+      "spotifyUrl": null,
+      "tracks": [
+        {
+          "title": "Me, A God",
+          "artist": "Seb Lowe",
+          "album": "K.O.D.",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/39/5a/12/395a123e-cc0f-5888-363a-e99eaf51fda1/00893981001650_Cover.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/27/d4/22/27d422ea-54bf-a134-a2f9-9408068c16ca/mzaf_13546020582573833263.plus.aac.p.m4a",
+          "durationMs": 223853,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "Don’t Stop Me Now",
+          "artist": "Queen",
+          "album": "Jazz (Deluxe Edition)",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9e/ae/4a/9eae4a23-130a-4ed7-d590-bfa701f9acaf/602527717685.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/09/8a/5a/098a5a86-64e8-c5dc-1361-69bb8bfae005/mzaf_16847470439783324197.plus.aac.p.m4a",
+          "durationMs": 209391,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "Viva La Vida",
+          "artist": "Coldplay",
+          "album": "Viva La Vida or Death and All His Friends",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/52/aa/85/52aa851f-15b7-6322-f91f-df84b15b7b19/190295978044.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a3/30/8e/a3308eed-d8b7-e0b3-f09d-5e1b0f4d660a/mzaf_8517946447501075134.plus.aac.p.m4a",
+          "durationMs": 241445,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "Eyes Closed",
+          "artist": "Ed Sheeran",
+          "album": "- (Deluxe)",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/c2/4c/36/c24c3631-08b8-b576-345a-259b395f8dbd/5054197591464.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/15/ea/17/15ea171d-169b-7ac9-a388-868f68b93a03/mzaf_18169731938001158680.plus.aac.p.m4a",
+          "durationMs": 194849,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "Somewhere Only We Know",
+          "artist": "Keane",
+          "album": "Somewhere Only We Know - EP",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/89/a6/f7/89a6f7be-a0e0-2524-a13b-6b5df7b7534a/06UMGIM24399.rgb.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6c/fc/4f/6cfc4f89-f9b9-590f-744f-49173af0d9de/mzaf_13370105221544142821.plus.aac.p.m4a",
+          "durationMs": 238787,
+          "notion": "",
+          "notionOpen": false,
+          "source": "search",
+          "spotifyId": null
+        },
+        {
+          "title": "I Lived",
+          "artist": "One Republic",
+          "album": "Native",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/cb/eb/26/cbeb26a5-15fd-a9e7-0eff-5ee97e28e7c7/13UMGIM15044.rgb.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/97/22/87/972287a9-32da-3f57-8ba8-8f0021aa822c/mzaf_3173660311986049816.plus.aac.p.m4a",
+          "durationMs": 234545,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "Michel Jackson",
+          "artist": "They Don’t Care About Us",
+          "album": "HIStory - PAST, PRESENT AND FUTURE - BOOK I",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c5/8d/b1/c58db1f1-0249-7a52-b58c-6f4eb145b06a/884977149166.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7b/d8/3c/7bd83c67-daf5-1588-5ab7-a1a322bfa78a/mzaf_7553543206297870119.plus.aac.p.m4a",
+          "durationMs": 284310,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "I'll Make a Man Out of You",
+          "artist": "Donny Osmond",
+          "album": "Mulan (Original Motion Picture Soundtrack)",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a2/8d/7c/a28d7cf3-b9a3-9232-0414-771ead69a46c/06PNDIM00133.rgb.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0f/36/68/0f36686c-5e20-6fa3-86d8-0aa19a1a8025/mzaf_12152013571508836328.plus.aac.p.m4a",
+          "durationMs": 201680,
+          "notion": "",
+          "notionOpen": false,
+          "source": "search",
+          "spotifyId": null
+        },
+        {
+          "title": "Highway to Hell",
+          "artist": "AC/DC",
+          "album": "Highway to Hell",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b9/c8/ef/b9c8ef42-bbc9-64df-11f8-717571f6730f/886443673458.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d0/54/a9/d054a909-fe00-757a-b5fb-3760ea7cdf13/mzaf_15087080229874880055.plus.aac.p.m4a",
+          "durationMs": 208111,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "Immortals",
+          "artist": "Fall Out Boy",
+          "album": "Big Hero 6 (Original Motion Picture Soundtrack)",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/5b/f5/b1/5bf5b1ec-d8e6-e800-6740-67654cb88bf8/00050087311827.rgb.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cc/d4/f2/ccd4f2e7-043a-afc1-705b-6f662575bf23/mzaf_3158763562070326261.plus.aac.p.m4a",
+          "durationMs": 195027,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "The Nights",
+          "artist": "Avicii",
+          "album": "The Days / Nights - EP",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/35/4d/a0/354da058-972b-dcf9-feec-609895ba8cb2/14UMGIM56567.rgb.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/20/32/b6/2032b6a6-11e6-b49d-d24d-f5ac0e436f93/mzaf_3388554548944023785.plus.aac.p.m4a",
+          "durationMs": 176658,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "Enemy",
+          "artist": "Imagine Dragons",
+          "album": "Enemy (From Arcane: League of Legends) - Single",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/76/77/08/767708a7-ec93-3b3d-3bac-40086e5a265c/21UM1IM29634.rgb.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f9/8b/d9/f98bd9a6-96d2-b8fd-1848-0de12814aec6/mzaf_18165369050311284240.plus.aac.p.m4a",
+          "durationMs": 173381,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "No One to Kill in The Sky",
+          "artist": "Seb Lowe",
+          "album": "Fine Line",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/2b/c4/c9/2bc4c9d4-3bc6-ab13-3f71-df0b89b173de/886448022213.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/34/09/0c/34090cd6-ec90-4348-8367-777bfff9d8a0/mzaf_6081710813683205886.plus.aac.p.m4a",
+          "durationMs": 240139,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "We Are the Champions",
+          "artist": "Queen",
+          "album": "News Of The World (Deluxe Edition)",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3a/25/81/3a258183-09c1-e6ee-b517-258288ca3d03/602527717487.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/36/e3/40/36e34046-d8f1-23ea-44b7-74201aa0529d/mzaf_15446485632619619672.plus.aac.p.m4a",
+          "durationMs": 179191,
+          "notion": "",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        }
+      ]
+    },
+    {
+      "name": "Late Night Drive",
+      "description": "A fake playlist built for my project — search any song, pin a 1:1 cover, then open the Notion on each track to explain why it's here. Try importing a real Spotify playlist from the green button above.",
+      "coverUrl": null,
+      "spotifyUrl": null,
+      "tracks": [
+        {
+          "title": "Midnight City",
+          "artist": "M83",
+          "album": "Hurry up, We're Dreaming",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/73/c6/ed/73c6edb3-924c-27f0-28f8-1470906d6780/cover.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/74/a2/d3/74a2d361-c6bb-9880-a8d1-d999833d2891/mzaf_15783493292556356203.plus.aac.p.m4a",
+          "durationMs": 243960,
+          "notion": "Opening track — that synth swell sets the whole night-drive mood in one second. I put it first so the fake playlist feels cinematic before a single word is said.",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "Blinding Lights",
+          "artist": "The Weeknd",
+          "album": "After Hours",
+          "coverUrl": null,
+          "previewUrl": null,
+          "durationMs": null,
+          "notion": "The chart-topper anchor. Everyone recognises the first 3 seconds, so it instantly makes this look like a real, lived-in playlist rather than a random list.",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "Levitating",
+          "artist": "Dua Lipa",
+          "album": "Future Nostalgia",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/6c/11/d6/6c11d681-aa3a-d59e-4c2e-f77e181026ab/190295092665.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/59/dc/4d/59dc4dda-93ff-8f1c-c536-f005f6ea6af5/mzaf_3066686759813252385.plus.aac.p.m4a",
+          "durationMs": 203808,
+          "notion": "Palate cleanser in the middle — disco-pop energy lifts the tempo back up after the heavier synth tracks.",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "As It Was",
+          "artist": "Harry Styles",
+          "album": "Harry's House",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/2a/19/fb/2a19fb85-2f70-9e44-f2a9-82abe679b88e/886449990061.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/67/10/16/67101606-3869-ca44-6c03-e13d6322cb51/mzaf_1135399237022217274.plus.aac.p.m4a",
+          "durationMs": 167303,
+          "notion": "Included for contrast: warm, human and a bit nostalgic. Shows range — this isn't just electro, it's a playlist a person actually made.",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        },
+        {
+          "title": "Starboy (feat. Daft Punk)",
+          "artist": "The Weeknd",
+          "album": "Starboy",
+          "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b5/92/bb/b592bb72-52e3-e756-9b26-9f56d08f47ab/16UMGIM67864.rgb.jpg/300x300bb.jpg",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/11/71/d6/1171d6ad-3c96-e027-2af6-58028426588c/mzaf_15137631797407745471.plus.aac.p.m4a",
+          "durationMs": 230461,
+          "notion": "Closer. Daft Punk's robot funk outro makes it feel like an ending. Swap this last if you want the project to end on a hook instead.",
+          "notionOpen": false,
+          "source": "manual",
+          "spotifyId": null
+        }
+      ]
+    }
+  ]
+}
