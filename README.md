@@ -13,7 +13,7 @@ Playlists are saved **in the browser they were made in** (IndexedDB). That means
 - Nothing is uploaded. Other people, and your other devices, cannot see your playlists.
 - Someone who opens your site sees the **starter content** (below), not what is in your browser.
 - Clearing site data / browsing history for the site deletes them. Safari can also clear a
-  site's storage after about 7 days without a visit.
+  site's storage after about 6 days without a visit.
 - **Export backup** (sidebar, or the ⋯ menu) downloads everything as one `.json` file;
   **Import backup** loads such a file on any device. Imported playlists are added as new
   playlists — nothing already there is overwritten.
