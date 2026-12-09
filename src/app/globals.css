@@ -3,6 +3,82 @@
 html, body { background: #000; color: #fff; }
 body { font-family: Inter, ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
+.app-shell {
+  --theme-accent: #1DB954;
+  --theme-accent-hover: #1ed760;
+  --theme-base: #000;
+  --theme-surface: #121212;
+  --theme-raised: #181818;
+  --theme-hero-start: #2a5a3c;
+  --theme-hero-end: #121212;
+  --theme-import-start: #12351f;
+  --theme-import-end: #0d2015;
+  background-color: var(--theme-base);
+}
+.app-shell[data-theme="pandora"] {
+  --theme-accent: #00A0E3;
+  --theme-accent-hover: #25B5F1;
+  --theme-base: #06121C;
+  --theme-surface: #0B1C29;
+  --theme-raised: #102533;
+  --theme-hero-start: #123D58;
+  --theme-hero-end: #0B1C29;
+  --theme-import-start: #103449;
+  --theme-import-end: #0B1C29;
+}
+.app-shell[data-theme="amazon"] {
+  --theme-accent: #25D1DA;
+  --theme-accent-hover: #57E2E9;
+  --theme-base: #071317;
+  --theme-surface: #0D2025;
+  --theme-raised: #142A30;
+  --theme-hero-start: #12434A;
+  --theme-hero-end: #0D2025;
+  --theme-import-start: #104047;
+  --theme-import-end: #0D2025;
+}
+.app-shell[data-theme="apple"] {
+  --theme-accent: #FA243C;
+  --theme-accent-hover: #FF5265;
+  --theme-base: #160D10;
+  --theme-surface: #211317;
+  --theme-raised: #2B191E;
+  --theme-hero-start: #59212B;
+  --theme-hero-end: #211317;
+  --theme-import-start: #4B1E27;
+  --theme-import-end: #211317;
+}
+.app-shell[data-theme="youtube"] {
+  --theme-accent: #FF0033;
+  --theme-accent-hover: #FF335C;
+  --theme-base: #130D0F;
+  --theme-surface: #1E1417;
+  --theme-raised: #291A1E;
+  --theme-hero-start: #571B2A;
+  --theme-hero-end: #1E1417;
+  --theme-import-start: #481924;
+  --theme-import-end: #1E1417;
+}
+.app-shell [class~="bg-black"] { background-color: var(--theme-base) !important; }
+.app-shell [class~="bg-[#121212]"] { background-color: var(--theme-surface) !important; }
+.app-shell [class~="bg-[#181818]"] { background-color: var(--theme-raised) !important; }
+.app-shell [class~="bg-[#1DB954]"] { background-color: var(--theme-accent) !important; }
+.app-shell [class~="bg-[#1DB954]/10"] { background-color: color-mix(in srgb, var(--theme-accent) 10%, transparent) !important; }
+.app-shell [class~="bg-[#1DB954]/12"] { background-color: color-mix(in srgb, var(--theme-accent) 12%, transparent) !important; }
+.app-shell [class~="bg-[#1DB954]/20"] { background-color: color-mix(in srgb, var(--theme-accent) 20%, transparent) !important; }
+.app-shell [class*="hover:bg-[#1ed760]"]:hover { background-color: var(--theme-accent-hover) !important; }
+.app-shell [class*="text-[#1DB954]"] { color: var(--theme-accent) !important; }
+.app-shell [class~="border-[#1DB954]"],
+.app-shell [class*="border-l-[#1DB954]"] { border-color: var(--theme-accent) !important; }
+.app-shell [class*="border-[#1DB954]/"] { border-color: color-mix(in srgb, var(--theme-accent) 45%, transparent) !important; }
+.app-shell [class*="accent-[#1DB954]"] { accent-color: var(--theme-accent) !important; }
+.app-shell [class*="from-[#2a5a3c]"] {
+  background-image: linear-gradient(to bottom, var(--theme-hero-start), var(--theme-hero-end)) !important;
+}
+.app-shell [class*="from-[#12351f]"] {
+  background-image: linear-gradient(to bottom, var(--theme-import-start), var(--theme-import-end)) !important;
+}
+
 /* thin dark scrollbars like Spotify */
 * { scrollbar-width: thin; scrollbar-color: #4d4d4d transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }

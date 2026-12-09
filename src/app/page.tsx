@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type { CSSProperties } from "react";
 import {
   Search, Plus, Play, Pause, Music2, Upload, Camera, Pencil, Trash2, X,
   ChevronDown, ChevronUp, GripVertical, ExternalLink, ListMusic, Sparkles,
@@ -12,6 +13,40 @@ import * as store from "@/lib/store";
 import type { Playlist, PlaylistSummary, Track as TrackT } from "@/lib/store";
 import { searchSongs, importFromSpotify } from "@/lib/music";
 import type { SearchHit } from "@/lib/music";
+
+const THEME_OPTIONS = [
+  { id: "spotify", label: "Spotify", accent: "#1DB954" },
+  { id: "pandora", label: "Pandora", accent: "#00A0E3" },
+  { id: "amazon", label: "Amazon Music", accent: "#25D1DA" },
+  { id: "apple", label: "Apple Music", accent: "#FA243C" },
+  { id: "youtube", label: "YouTube Music", accent: "#FF0033" },
+] as const;
+type Theme = (typeof THEME_OPTIONS)[number]["id"];
+let selectedTheme: Theme = "spotify";
+const themeSubscribers = new Set<() => void>();
+
+function getThemeSnapshot(): Theme {
+  try {
+    const savedTheme = window.localStorage.getItem("fakeify-theme");
+    selectedTheme = THEME_OPTIONS.find((option) => option.id === savedTheme)?.id || "spotify";
+  } catch {
+    // Keep the in-memory preference when browser storage is unavailable.
+  }
+  return selectedTheme;
+}
+
+function subscribeToTheme(listener: () => void) {
+  themeSubscribers.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    themeSubscribers.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+function getServerThemeSnapshot(): Theme {
+  return "spotify";
+}
 
 /* ---------------- types & helpers ---------------- */
 const GRADS = [
@@ -48,19 +83,37 @@ function parseDurationToMs(v: string): number | null {
   if (/^\d+$/.test(t)) return parseInt(t) * 1000;
   return null;
 }
-async function cropToSquareDataUrl(file: File): Promise<string> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = url;
-    });
-    const size = Math.min(img.naturalWidth, img.naturalHeight, 720);
-    const sx = (img.naturalWidth - size) / 2, sy = (img.naturalHeight - size) / 2;
-    const c = document.createElement("canvas"); c.width = size; c.height = size;
-    const ctx = c.getContext("2d")!;
-    ctx.drawImage(img, sx, sy, size, size, 0, 0, size, size);
-    return c.toDataURL("image/jpeg", 0.88);
-  } finally { URL.revokeObjectURL(url); }
+type CoverDraft = {
+  playlistId: string;
+  playlistName: string;
+  url: string;
+  image: HTMLImageElement;
+  zoom: number;
+  x: number;
+  y: number;
+};
+
+function cropPreviewStyle(draft: CoverDraft): CSSProperties {
+  const cropSize = Math.min(draft.image.naturalWidth, draft.image.naturalHeight) / draft.zoom;
+  return {
+    backgroundImage: `url("${draft.url}")`,
+    backgroundSize: `${draft.image.naturalWidth / cropSize * 100}% ${draft.image.naturalHeight / cropSize * 100}%`,
+    backgroundPosition: `${draft.x}% ${draft.y}%`,
+  };
+}
+
+function cropToSquareDataUrl(draft: CoverDraft): string {
+  const cropSize = Math.min(draft.image.naturalWidth, draft.image.naturalHeight) / draft.zoom;
+  const sx = (draft.image.naturalWidth - cropSize) * draft.x / 100;
+  const sy = (draft.image.naturalHeight - cropSize) * draft.y / 100;
+  const size = Math.max(1, Math.min(Math.round(cropSize), 720));
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Could not prepare the cover image");
+  ctx.drawImage(draft.image, sx, sy, cropSize, cropSize, 0, 0, size, size);
+  return canvas.toDataURL("image/jpeg", 0.88);
 }
 
 function fileSlug(name: string) {
@@ -241,6 +294,7 @@ export default function Page() {
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState("");
   const [fatal, setFatal] = useState("");
+  const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const [storageMode, setStorageMode] = useState<"device" | "memory">("device");
   const backupInputRef = useRef<HTMLInputElement>(null);
 
@@ -252,6 +306,13 @@ export default function Page() {
   const [newName, setNewName] = useState("");
   const [confirmDeletePl, setConfirmDeletePl] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const [coverDraft, setCoverDraft] = useState<CoverDraft | null>(null);
+  const [coverSaving, setCoverSaving] = useState(false);
+  const coverDraftUrl = coverDraft?.url;
+  useEffect(() => {
+    if (!coverDraftUrl) return;
+    return () => URL.revokeObjectURL(coverDraftUrl);
+  }, [coverDraftUrl]);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<"search" | "manual" | "paste">("search");
@@ -295,6 +356,19 @@ export default function Page() {
   useEffect(() => { tracksRef.current = tracks; }, [tracks]);
 
   const showToast = useCallback((m: string) => { setToast(m); setTimeout(() => setToast(""), 3400); }, []);
+
+  const changeTheme = (value: string) => {
+    const option = THEME_OPTIONS.find((item) => item.id === value);
+    if (!option) return;
+    selectedTheme = option.id;
+    try {
+      window.localStorage.setItem("fakeify-theme", option.id);
+    } catch (e) {
+      console.error(e);
+      showToast("Theme changed, but couldn't save your preference");
+    }
+    themeSubscribers.forEach((listener) => listener());
+  };
 
   /* every save goes to browser storage, which can be full or blocked — never fail silently */
   const safe = useCallback(async <T,>(work: Promise<T>): Promise<T | null> => {
@@ -416,18 +490,40 @@ export default function Page() {
     if (!file || !playlist) return;
     if (!file.type.startsWith("image/")) { showToast("Please choose an image file"); return; }
     if (file.size > 9 * 1024 * 1024) { showToast("Image too large — please use under 9 MB"); return; }
-    const wasSquare = await new Promise<boolean>((res) => {
-      const img = new Image(); const u = URL.createObjectURL(file);
-      img.onload = () => { res(img.naturalWidth === img.naturalHeight); URL.revokeObjectURL(u); };
-      img.onerror = () => res(false); img.src = u;
-    });
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      if (!image.naturalWidth || !image.naturalHeight) {
+        URL.revokeObjectURL(url);
+        showToast("Couldn't read that image — try a JPG or PNG");
+        return;
+      }
+      setCoverDraft({ playlistId: playlist.id, playlistName: playlist.name, url, image, zoom: 1, x: 50, y: 50 });
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      showToast("Couldn't read that image — try a JPG or PNG");
+    };
+    image.src = url;
+  };
+
+  const saveCoverCrop = async () => {
+    if (!coverDraft) return;
     let dataUrl: string;
-    try { dataUrl = await cropToSquareDataUrl(file); }
-    catch { showToast("Couldn't read that image — try a JPG or PNG"); return; }
-    const p = await safe(store.updatePlaylist(playlist.id, { coverUrl: dataUrl }));
+    try { dataUrl = cropToSquareDataUrl(coverDraft); }
+    catch (e) {
+      console.error(e);
+      showToast("Couldn't crop that image — try another file");
+      return;
+    }
+    setCoverSaving(true);
+    const p = await safe(store.updatePlaylist(coverDraft.playlistId, { coverUrl: dataUrl }));
+    setCoverSaving(false);
     if (!p) return;
-    setPlaylist(p); fetchPlaylists();
-    showToast(wasSquare ? "Cover uploaded (1 : 1) ✓" : "Cover uploaded — centre-cropped to 1 : 1 ✓");
+    if (playlist?.id === p.id) setPlaylist(p);
+    await fetchPlaylists();
+    setCoverDraft(null);
+    showToast("Playlist cover saved");
   };
 
   const createPlaylist = async () => {
@@ -662,7 +758,7 @@ export default function Page() {
   if (fatal) return <div className="h-screen bg-black grid place-items-center px-6"><div className="text-center max-w-md"><p className="text-xl font-black">Couldn&apos;t open your playlists</p><p className="text-zinc-400 mt-2 text-sm leading-relaxed">{fatal}</p><button onClick={() => window.location.reload()} className="mt-5 rounded-full bg-[#1DB954] hover:bg-[#1ed760] text-black font-bold text-sm px-5 py-2.5">Try again</button></div></div>;
 
   return (
-    <div className="h-screen flex flex-col bg-black text-white overflow-hidden">
+    <div className="app-shell h-screen flex flex-col bg-black text-white overflow-hidden" data-theme={theme}>
       <audio ref={audioRef} onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration || 0)} onEnded={onAudioEnded} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} preload="none" />
       <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { onCoverFile(e.target.files?.[0]); e.target.value = ""; }} />
       <input ref={backupInputRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { importBackupFile(e.target.files?.[0]); e.target.value = ""; }} />
@@ -678,6 +774,12 @@ export default function Page() {
                 <p className="text-[9px] font-bold tracking-[0.18em] text-zinc-500 mt-1">PLAYLIST STUDIO FOR PROJECTS</p>
               </div>
             </div>
+            <label className="px-2 text-[11px] font-bold text-zinc-400">
+              Appearance
+              <select aria-label="Color theme" value={theme} onChange={(e) => changeTheme(e.target.value)} className="mt-1.5 w-full rounded-lg bg-white/[0.08] border border-white/10 px-2.5 py-2 text-xs font-semibold text-white outline-none focus:border-[#1DB954]">
+                {THEME_OPTIONS.map((option) => <option key={option.id} value={option.id} className="text-black">{option.label}</option>)}
+              </select>
+            </label>
 
             <div className="rounded-2xl bg-[#121212] p-2">
               <p className="flex items-center gap-2 px-2 py-2 text-[15px] font-bold text-zinc-200"><Library size={18} className="text-zinc-400" /> Your fake playlists</p>
@@ -748,6 +850,12 @@ export default function Page() {
                 </select>
                 <button onClick={() => setSpotifyOpen(true)} className="shrink-0 rounded-full bg-[#1DB954] text-black text-xs font-bold px-3 py-1.5">Spotify ↓</button>
               </div>
+              <label className="mt-2 flex items-center gap-2 text-[11px] font-bold text-zinc-400">
+                Appearance
+                <select aria-label="Color theme" value={theme} onChange={(e) => changeTheme(e.target.value)} className="flex-1 rounded-full bg-white/10 border border-white/15 px-2.5 py-1.5 text-xs font-semibold text-white outline-none focus:border-[#1DB954]">
+                  {THEME_OPTIONS.map((option) => <option key={option.id} value={option.id} className="text-black">{option.label}</option>)}
+                </select>
+              </label>
             </div>
           )}
 
@@ -755,11 +863,11 @@ export default function Page() {
           {playlist ? (
             <section className="relative bg-gradient-to-b from-[#2a5a3c] via-[#1c3d29]/80 to-[#121212] px-4 md:px-6 pt-5 md:pt-8 pb-5">
               <div className="flex flex-col sm:flex-row sm:items-end gap-5 md:gap-6">
-                <div className="relative group shrink-0 w-[180px] h-[180px] md:w-[232px] md:h-[232px] shadow-2xl shadow-black/60 rounded-md overflow-hidden cursor-pointer" onClick={() => !presentMode && coverInputRef.current?.click()} title={presentMode ? "" : "Click to upload a 1:1 cover"}>
+                <div className="relative group shrink-0 w-[180px] h-[180px] md:w-[232px] md:h-[232px] shadow-2xl shadow-black/60 rounded-md overflow-hidden cursor-pointer" onClick={() => !presentMode && coverInputRef.current?.click()} title={presentMode ? "" : "Click to upload and reframe a cover"}>
                   <CoverBox url={playlist.coverUrl} name={playlist.name} iconSize={64} className="w-full h-full" />
                   {!presentMode && (
                     <span className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center gap-1.5 text-center px-3">
-                      <Camera size={26} /><span className="text-xs font-bold">Upload cover</span><span className="text-[10px] text-zinc-300">1 : 1 square • auto-cropped</span>
+                      <Camera size={26} /><span className="text-xs font-bold">Upload or reframe cover</span><span className="text-[10px] text-zinc-300">Adjust the square crop</span>
                     </span>
                   )}
                 </div>
@@ -819,7 +927,7 @@ export default function Page() {
                       <details className="group">
                         <summary className="list-none cursor-pointer rounded-full border border-white/30 hover:border-white p-2.5"><MoreHorizontal size={18} /></summary>
                         <div className="absolute right-0 top-12 z-40 w-60 rounded-xl bg-[#282828] shadow-2xl border border-white/10 py-1.5 text-sm">
-                          <button className="w-full text-left px-3.5 py-2 hover:bg-white/10 flex gap-2.5 items-center" onClick={() => coverInputRef.current?.click()}><Upload size={15} /> Upload 1:1 cover…</button>
+                          <button className="w-full text-left px-3.5 py-2 hover:bg-white/10 flex gap-2.5 items-center" onClick={() => coverInputRef.current?.click()}><Upload size={15} /> Upload / reframe cover…</button>
                           <button className="w-full text-left px-3.5 py-2 hover:bg-white/10 flex gap-2.5 items-center" onClick={() => { setDraftName(playlist.name); setEditingName(true); }}><Pencil size={15} /> Edit playlist name</button>
                           <button className="w-full text-left px-3.5 py-2 hover:bg-white/10 flex gap-2.5 items-center" onClick={() => { setDraftDesc(playlist.description); setEditingDesc(true); }}><NotebookPen size={15} /> Edit description</button>
                           <button className="w-full text-left px-3.5 py-2 hover:bg-white/10 flex gap-2.5 items-center" onClick={downloadPdf} disabled={pdfBusy}>{pdfBusy ? <Loader2 size={15} className="animate-spin" /> : <FileDown size={15} />} Download PDF</button>
@@ -1102,6 +1210,43 @@ export default function Page() {
             <div className="flex gap-2 mt-6">
               <button onClick={saveEditTrack} className="flex-1 rounded-full bg-[#1DB954] hover:bg-[#1ed760] text-black font-bold text-sm py-2.5">Save changes</button>
               <button onClick={() => setEditTrack(null)} className="rounded-full bg-white/[0.09] hover:bg-white/[0.16] font-bold text-sm px-5 py-2.5">Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ---------- PLAYLIST COVER CROP ---------- */}
+      {coverDraft && (
+        <div className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm grid place-items-center px-3 overflow-y-auto py-6" onClick={() => !coverSaving && setCoverDraft(null)}>
+          <div className="w-full max-w-lg rounded-3xl bg-[#181818] border border-white/10 shadow-2xl p-5 md:p-6 anim-fade-up" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start gap-3">
+              <div className="flex-1 min-w-0">
+                <h2 className="text-xl font-black leading-tight">Reframe playlist cover</h2>
+                <p className="text-[13px] text-zinc-400 mt-1">Adjust the crop for “{coverDraft.playlistName}”.</p>
+              </div>
+              <button onClick={() => setCoverDraft(null)} disabled={coverSaving} aria-label="Close crop editor" className="text-zinc-400 hover:text-white disabled:opacity-50"><X size={20} /></button>
+            </div>
+
+            <div role="img" aria-label="Cover crop preview" className="w-full max-w-[360px] aspect-square mx-auto mt-5 rounded-xl overflow-hidden bg-black" style={cropPreviewStyle(coverDraft)} />
+
+            <div className="space-y-4 mt-5">
+              <label className="block">
+                <span className="flex justify-between text-[12px] font-bold text-zinc-300"><span>Zoom</span><span>{coverDraft.zoom.toFixed(1)}×</span></span>
+                <input aria-label="Cover zoom" type="range" min="1" max="3" step="0.05" value={coverDraft.zoom} onChange={(e) => setCoverDraft((draft) => draft ? { ...draft, zoom: Number(e.target.value) } : draft)} className="mt-2 w-full accent-[#1DB954]" />
+              </label>
+              <label className="block">
+                <span className="flex justify-between text-[12px] font-bold text-zinc-300"><span>Horizontal position</span><span>{coverDraft.x}%</span></span>
+                <input aria-label="Horizontal crop position" type="range" min="0" max="100" step="1" value={coverDraft.x} disabled={coverDraft.image.naturalWidth <= Math.min(coverDraft.image.naturalWidth, coverDraft.image.naturalHeight) / coverDraft.zoom} onChange={(e) => setCoverDraft((draft) => draft ? { ...draft, x: Number(e.target.value) } : draft)} className="mt-2 w-full accent-[#1DB954] disabled:opacity-40" />
+              </label>
+              <label className="block">
+                <span className="flex justify-between text-[12px] font-bold text-zinc-300"><span>Vertical position</span><span>{coverDraft.y}%</span></span>
+                <input aria-label="Vertical crop position" type="range" min="0" max="100" step="1" value={coverDraft.y} disabled={coverDraft.image.naturalHeight <= Math.min(coverDraft.image.naturalWidth, coverDraft.image.naturalHeight) / coverDraft.zoom} onChange={(e) => setCoverDraft((draft) => draft ? { ...draft, y: Number(e.target.value) } : draft)} className="mt-2 w-full accent-[#1DB954] disabled:opacity-40" />
+              </label>
+            </div>
+
+            <div className="flex gap-2 mt-6">
+              <button onClick={saveCoverCrop} disabled={coverSaving} className="flex-1 rounded-full bg-[#1DB954] hover:bg-[#1ed760] disabled:opacity-50 text-black font-bold text-sm py-2.5">{coverSaving ? "Saving…" : "Save cover"}</button>
+              <button onClick={() => setCoverDraft(null)} disabled={coverSaving} className="rounded-full bg-white/[0.09] hover:bg-white/[0.16] disabled:opacity-50 font-bold text-sm px-5 py-2.5">Cancel</button>
             </div>
           </div>
         </div>
