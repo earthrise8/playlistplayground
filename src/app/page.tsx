@@ -286,6 +286,7 @@ export default function Page() {
   const [progress, setProgress] = useState(0);
   const [dur, setDur] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlayAll, setIsPlayAll] = useState(false);
 
   const [pdfBusy, setPdfBusy] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -330,13 +331,21 @@ export default function Page() {
 
   useEffect(() => { if (playlist) { setDraftName(playlist.name); setDraftDesc(playlist.description); } }, [playlist?.id]); // eslint-disable-line
 
+  const updateSearchQuery = (value: string) => {
+    setSearchQuery(value);
+    setSearching(value.trim().length >= 2);
+    setSearchError("");
+    if (value.trim().length < 2) {
+      setSearchResults([]);
+    }
+  };
+
   /* search debounce */
   useEffect(() => {
     if (!drawerOpen || drawerTab !== "search") return;
     const q = searchQuery.trim();
-    if (q.length < 2) { setSearchResults([]); setSearching(false); return; }
+    if (q.length < 2) return;
     let cancelled = false;
-    setSearching(true); setSearchError("");
     const t = setTimeout(async () => {
       try {
         const results = await searchSongs(q);
@@ -364,6 +373,7 @@ export default function Page() {
       return;
     }
     playAllRef.current = false;
+    setIsPlayAll(false);
     playUrl(url, meta);
   }, [playingKey, playerMeta, playUrl, showToast]);
 
@@ -372,7 +382,7 @@ export default function Page() {
   const playAll = () => {
     const q = tracks.filter((t) => t.previewUrl);
     if (!q.length) { showToast("No songs with previews in this playlist — add a preview link or import from Spotify"); return; }
-    queueRef.current = q; playAllRef.current = true;
+    queueRef.current = q; playAllRef.current = true; setIsPlayAll(true);
     const first = q[0];
     playUrl(first.previewUrl!, { title: first.title, artist: first.artist, coverUrl: first.coverUrl, key: first.id });
     showToast(`Playing all previews (${q.length} songs with previews)`);
@@ -384,7 +394,7 @@ export default function Page() {
       const q = queueRef.current; const idx = q.findIndex((t) => t.id === playerMeta.key);
       const next = q[idx + 1];
       if (next?.previewUrl) { playUrl(next.previewUrl, { title: next.title, artist: next.artist, coverUrl: next.coverUrl, key: next.id }); return; }
-      playAllRef.current = false;
+      playAllRef.current = false; setIsPlayAll(false);
     }
   };
 
@@ -913,8 +923,8 @@ export default function Page() {
               <div className="flex-1 flex flex-col min-h-0 px-4 py-3">
                 <div className="relative">
                   <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
-                  <input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search any song or artist…" className="w-full rounded-full bg-white/[0.08] border border-white/15 focus:border-[#1DB954] outline-none pl-10 pr-9 py-2.5 text-sm" />
-                  {searchQuery && <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400"><X size={15} /></button>}
+                  <input autoFocus value={searchQuery} onChange={(e) => updateSearchQuery(e.target.value)} placeholder="Search any song or artist…" className="w-full rounded-full bg-white/[0.08] border border-white/15 focus:border-[#1DB954] outline-none pl-10 pr-9 py-2.5 text-sm" />
+                  {searchQuery && <button onClick={() => updateSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400"><X size={15} /></button>}
                 </div>
                 <p className="text-[11px] text-zinc-500 mt-2 leading-relaxed">Press <Play size={10} className="inline fill-current" /> to hear the 30s preview <b className="text-zinc-400">before</b> adding, or hit <b className="text-zinc-400">Add</b> straight away — no preview needed.</p>
                 <div className="flex-1 overflow-y-auto mt-3 -mx-1 px-1 space-y-0.5">
@@ -925,7 +935,7 @@ export default function Page() {
                       <Music2 size={34} className="mx-auto text-zinc-600" />
                       <p className="text-sm text-zinc-400 mt-3 font-semibold">Try searching:</p>
                       <div className="flex flex-wrap justify-center gap-1.5 mt-2.5">
-                        {["Blinding Lights", "Taylor Swift", "lofi beats", "Daft Punk", "classical piano"].map((s) => <button key={s} onClick={() => setSearchQuery(s)} className="text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.16] rounded-full px-3 py-1.5">{s}</button>)}
+                        {["Blinding Lights", "Taylor Swift", "lofi beats", "Daft Punk", "classical piano"].map((s) => <button key={s} onClick={() => updateSearchQuery(s)} className="text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.16] rounded-full px-3 py-1.5">{s}</button>)}
                       </div>
                     </div>
                   )}
@@ -1021,8 +1031,8 @@ export default function Page() {
             <span className="text-[11px] text-zinc-400 tabular-nums w-8 text-right">{fmtMs(progress * 1000)}</span>
             <input type="range" min={0} max={Math.max(dur || 1, 1)} step={0.1} value={progress} onChange={(e) => { const v = parseFloat(e.target.value); if (audioRef.current) audioRef.current.currentTime = v; setProgress(v); }} className="player-range flex-1 min-w-[60px]" />
             <span className="text-[11px] text-zinc-400 tabular-nums w-8">{fmtMs((dur || 0) * 1000)}</span>
-            <span className="hidden lg:inline-flex text-[10px] font-bold tracking-wide text-zinc-500 uppercase shrink-0">30s preview{playAllRef.current ? " • play-all" : ""}</span>
-            <button onClick={() => { audioRef.current?.pause(); playAllRef.current = false; setPlayerMeta(null); setPlayingKey(null); }} className="text-zinc-400 hover:text-white p-1 shrink-0"><X size={17} /></button>
+            <span className="hidden lg:inline-flex text-[10px] font-bold tracking-wide text-zinc-500 uppercase shrink-0">30s preview{isPlayAll ? " • play-all" : ""}</span>
+            <button onClick={() => { audioRef.current?.pause(); playAllRef.current = false; setIsPlayAll(false); setPlayerMeta(null); setPlayingKey(null); }} className="text-zinc-400 hover:text-white p-1 shrink-0"><X size={17} /></button>
           </div>
         </div>
       )}

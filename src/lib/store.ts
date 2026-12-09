@@ -81,12 +81,12 @@ let dbPromise: Promise<IDBDatabase | null> | null = null;
 function open(): Promise<IDBDatabase | null> {
   if (!dbPromise) {
     dbPromise = new Promise<IDBDatabase | null>((resolve) => {
-      const useMemory = () => {
+      const fallbackToMemory = () => {
         memory = { playlists: new Map(), tracks: new Map(), meta: new Map() };
         resolve(null);
       };
       try {
-        if (typeof indexedDB === "undefined") return useMemory();
+        if (typeof indexedDB === "undefined") return fallbackToMemory();
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = () => {
           const db = req.result;
@@ -97,10 +97,10 @@ function open(): Promise<IDBDatabase | null> {
           if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
         };
         req.onsuccess = () => resolve(req.result);
-        req.onerror = () => useMemory();
-        req.onblocked = () => useMemory();
+        req.onerror = () => fallbackToMemory();
+        req.onblocked = () => fallbackToMemory();
       } catch {
-        useMemory();
+        fallbackToMemory();
       }
     });
   }
